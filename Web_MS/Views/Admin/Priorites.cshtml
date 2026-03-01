@@ -1,0 +1,114 @@
+@model IEnumerable<Web_MS.Models.Priorite>
+
+@{
+    ViewData["Title"] = "Gestion des Priorités";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Gestion des Priorités</h1>
+    <a asp-action="CreatePriorite" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="bi bi-plus-lg"></i> Nouvelle Priorité
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty((string?)TempData["SuccessMessage"]))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i>
+        <strong>Succès !</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty((string?)TempData["ErrorMessage"]))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <strong>Erreur !</strong> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Priorités</h6>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70%;">
+                                <i class="bi bi-flag"></i> Libellé
+                            </th>
+                            <th style="width: 30%;">
+                                <i class="bi bi-gear"></i> Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge @GetPrioriteBadgeClass(item.Libelle)">
+                                        <i class="bi @GetPrioriteIcon(item.Libelle)"></i> @item.Libelle
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a asp-action="EditPriorite" asp-route-id="@item.Id" 
+                                           class="btn btn-sm btn-warning" 
+                                           title="Modifier cette priorité">
+                                            <i class="bi bi-pencil"></i> <span class="d-none d-lg-inline">Modifier</span>
+                                        </a>
+                                        <a asp-action="DeletePriorite" asp-route-id="@item.Id" 
+                                           class="btn btn-sm btn-danger" 
+                                           title="Supprimer cette priorité">
+                                            <i class="bi bi-trash"></i> <span class="d-none d-lg-inline">Supprimer</span>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Aucune priorité</strong> - Créez la première en cliquant sur le bouton "Nouvelle Priorité".
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    public string GetPrioriteBadgeClass(string libelle)
+    {
+        return libelle?.ToLower() switch
+        {
+            "critique" => "bg-danger",
+            "haute" => "bg-warning text-dark",
+            "moyenne" => "bg-info",
+            "basse" => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+
+    public string GetPrioriteIcon(string libelle)
+    {
+        return libelle?.ToLower() switch
+        {
+            "critique" => "bi-exclamation-triangle",
+            "haute" => "bi-exclamation-circle",
+            "moyenne" => "bi-info-circle",
+            "basse" => "bi-check-circle",
+            _ => "bi-question-circle"
+        };
+    }
+}

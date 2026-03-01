@@ -1,0 +1,103 @@
+@model Web_MS.Models.User
+@{
+    ViewData["Title"] = "Mon Profil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Message de succès -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Mon Profil</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-user-circle fa-5x text-primary"></i>
+                        </div>
+                        <h5>@Model.Nom</h5>
+                        <span class="badge bg-@(ColorHelper.GetRoleBadgeClass(Model.Role))">
+                            @GetRoleName(Model.Role)
+                        </span>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <p class="form-control-plaintext">@Model.Email</p>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Date de création</label>
+                                <p class="form-control-plaintext">@Model.DateCreation.ToString("dd/MM/yyyy")</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Anomalies créées</label>
+                                <p class="form-control-plaintext">
+                                    <span class="badge bg-primary">@ViewBag.AnomaliesCreees</span>
+                                </p>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Anomalies assignées</label>
+                                <p class="form-control-plaintext">
+                                    <span class="badge bg-info">@ViewBag.AnomaliesAssignees</span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Anomalies résolues</label>
+                                <p class="form-control-plaintext">
+                                    <span class="badge bg-success">@ViewBag.AnomaliesResolues</span>
+                                </p>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Taux de résolution</label>
+                                <p class="form-control-plaintext">
+                                    <span class="badge bg-warning">@ViewBag.TauxResolution%</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <a asp-action="ChangePassword" asp-controller="Account" class="btn btn-primary">
+                        <i class="fas fa-key"></i> Changer le mot de passe
+                    </a>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public string GetRoleName(int role)
+    {
+        return role switch
+        {
+            1 => "Administrateur",
+            2 => "Responsable",
+            3 => "Technicien",
+            4 => "Utilisateur",
+            _ => "Inconnu"
+        };
+    }
+}

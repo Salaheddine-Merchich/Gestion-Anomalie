@@ -1,0 +1,496 @@
+@model Web_MS.Models.Anomalie
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Détails de l'Anomalie";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="page-title mb-0">Détails de l'Anomalie</h1>
+    <div>
+        @if (User.IsInRole("Administrateur"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="bi bi-pencil me-2"></i>Modifier
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Informations principales -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0">Informations Générales</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-gray-800">@Model.Titre</h5>
+                        <p class="text-muted">ID: #@Model.Id</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="badge bg-@(GetStatutBadgeClass(Model.StatutId)) fs-6">
+                            @Model.Statut.Libelle
+                        </span>
+                        <br />
+                        <span class="badge bg-@(GetPrioriteBadgeClass(Model.PrioriteId)) fs-6">
+                            @Model.Priorite.Libelle
+                        </span>
+                    </div>
+                </div>
+                
+                <hr />
+                
+                <div class="mb-3">
+                    <h6>Description</h6>
+                    <p>@Model.Description</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Projet:</strong> @Model.Projet.Nom
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Type:</strong> @Model.Type.Libelle
+                    </div>
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-person-check me-1"></i>Assigné à:</strong> 
+                        @if (string.IsNullOrEmpty(Model.AssigneA))
+                        {
+                            <span class="badge bg-secondary"><i class="bi bi-dash-circle me-1"></i>Non assigné</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary"><i class="bi bi-check-circle me-1"></i>@Model.UserAssigne?.Nom</span>
+                        }
+                    </div>
+                </div>
+                
+                <div class="row mt-2">
+                    <div class="col-md-4">
+                        <strong>Créée par:</strong> @Model.UserCreateur.Nom
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Date création:</strong> @Model.DateCreation.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                    @if (Model.DateResolution.HasValue)
+                    {
+                        <div class="col-md-4">
+                            <strong>Date résolution:</strong> @Model.DateResolution.Value.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Commentaires -->
+        <div class="card">
+            <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0">Commentaires</h6>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#commentModal">
+                    <i class="bi bi-plus"></i> Ajouter un commentaire
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="commentsContainer">
+                    @if (Model.Commentaires.Any())
+                    {
+                        @foreach (var commentaire in Model.Commentaires.OrderByDescending(c => c.DateCommentaire))
+                        {
+                            <div class="border-bottom mb-3 pb-3 comment-item" data-comment-id="@commentaire.Id">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@commentaire.User.Nom</strong>
+                                    <div>
+                                        <small class="text-muted me-3">@commentaire.DateCommentaire.ToString("dd/MM/yyyy HH:mm")</small>
+                                        @if (User.IsInRole("Administrateur") || currentUserId == commentaire.UserId)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger btn-delete-comment" data-comment-id="@commentaire.Id">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                                <p class="mb-0 mt-2">@commentaire.Commentaire</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">Aucun commentaire pour cette anomalie.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Pièces jointes -->
+        <div class="card">
+            <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0">Pièces Jointes</h6>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#fileModal">
+                    <i class="bi bi-upload"></i> Ajouter un fichier
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="filesContainer">
+                    @if (Model.PiecesJointes.Any())
+                    {
+                        <div class="row">
+                            @foreach (var piece in Model.PiecesJointes)
+                            {
+                                <div class="col-md-6 mb-2 file-item" data-file-id="@piece.Id">
+                                    <div class="d-flex align-items-center border rounded p-2">
+                                        <i class="bi bi-file-earmark me-2"></i>
+                                        <a href="@Url.Action("DownloadFile", "PieceJointe", new { id = piece.Id })" class="text-decoration-none flex-grow-1" target="_blank">@piece.FileName</a>
+                                        <small class="text-muted me-3">@piece.DateAjout.ToString("dd/MM/yyyy")</small>
+                                        @if (User.IsInRole("Administrateur") || currentUserId == Model.CreePar)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger btn-delete-file" data-file-id="@piece.Id">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Aucune pièce jointe pour cette anomalie.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Actions rapides -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0">Actions Rapides</h6>
+            </div>
+            <div class="card-body">
+                @if (User.IsInRole("Administrateur"))
+                {
+                    <div class="d-grid gap-2">
+                        @if (Model.StatutId == 1) // Nouvelle
+                        {
+                            <form asp-action="TakeCharge" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-hand-thumbs-up me-2"></i>Prendre en charge
+                                </button>
+                            </form>
+                        }
+                        @if (Model.StatutId == 2) // En cours
+                        {
+                            <button class="btn btn-success">Marquer comme résolue</button>
+                            <button class="btn btn-warning">Mettre en attente</button>
+                        }
+                        @if (Model.StatutId == 3) // En attente
+                        {
+                            <button class="btn btn-primary">Reprendre en charge</button>
+                        }
+                        @if (Model.StatutId == 4) // Résolue
+                        {
+                            <button class="btn btn-secondary">Fermer l'anomalie</button>
+                        }
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Supprimer</a>
+                    </div>
+                }
+                else if (User.IsInRole("Technicien"))
+                {
+                    <div class="d-grid gap-2">
+                        @if (Model.StatutId == 1 && string.IsNullOrEmpty(Model.AssigneA)) // Nouvelle et non assignée
+                        {
+                            <form asp-action="TakeCharge" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-hand-thumbs-up me-2"></i>Prendre en charge
+                                </button>
+                            </form>
+                        }
+                        <p class="text-muted small mb-0">Vous pouvez ajouter des commentaires pour contribuer à la résolution.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <small>Seul un administrateur ou un technicien peut modifier cette anomalie ou la prendre en charge.</small>
+                    </div>
+                    <p class="text-muted small mb-0">Vous pouvez ajouter des commentaires pour contribuer à la résolution.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0">Historique</h6>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-primary"></div>
+                        <div class="timeline-content">
+                            <h6 class="timeline-title">Création</h6>
+                            <p class="timeline-text">Anomalie créée par @Model.UserCreateur.Nom</p>
+                            <small class="text-muted">@Model.DateCreation.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                    </div>
+                    @if (Model.AssigneA != null)
+                    {
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Assignation</h6>
+                                <p class="timeline-text">Assignée à @Model.UserAssigne?.Nom</p>
+                                <small class="text-muted">@Model.DateCreation.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                        </div>
+                    }
+                    @if (Model.DateResolution.HasValue)
+                    {
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Résolution</h6>
+                                <p class="timeline-text">Anomalie marquée comme résolue</p>
+                                <small class="text-muted">@Model.DateResolution.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter un commentaire -->
+<div class="modal fade" id="commentModal" tabindex="-1" aria-labelledby="commentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="commentModalLabel">Ajouter un commentaire</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="commentForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="commentaireText" class="form-label">Commentaire</label>
+                        <textarea class="form-control" id="commentaireText" name="commentaire" rows="4" placeholder="Entrez votre commentaire..." required></textarea>
+                        <small class="text-muted d-block mt-1">Maximum 5000 caractères</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="submitComment">
+                        <i class="bi bi-plus"></i> Ajouter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter un fichier -->
+<div class="modal fade" id="fileModal" tabindex="-1" aria-labelledby="fileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="fileModalLabel">Ajouter une pièce jointe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="fileForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="fileInput" class="form-label">Sélectionner un fichier</label>
+                        <input type="file" class="form-control" id="fileInput" name="file" required />
+                        <small class="text-muted d-block mt-1">
+                            Formats autorisés: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG, JPEG, GIF, TXT<br />
+                            Taille maximale: 10 MB
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="submitFile">
+                        <i class="bi bi-upload"></i> Télécharger
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const anomalieId = @Model.Id;
+        const commentForm = document.getElementById('commentForm');
+        const fileForm = document.getElementById('fileForm');
+        const commentModal = new bootstrap.Modal(document.getElementById('commentModal'));
+        const fileModal = new bootstrap.Modal(document.getElementById('fileModal'));
+
+        // Ajouter un commentaire
+        commentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const commentaire = document.getElementById('commentaireText').value;
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            try {
+                const response = await fetch('@Url.Action("AddComment", "Commentaire")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': token
+                    },
+                    body: `anomalieId=${anomalieId}&commentaire=${encodeURIComponent(commentaire)}`
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    commentForm.reset();
+                    commentModal.hide();
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Une erreur est survenue lors de l\'ajout du commentaire');
+            }
+        });
+
+        // Supprimer un commentaire
+        document.querySelectorAll('.btn-delete-comment').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (!confirm('Êtes-vous sûr de vouloir supprimer ce commentaire ?')) return;
+
+                const commentId = btn.dataset.commentId;
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                try {
+                    const response = await fetch('@Url.Action("DeleteComment", "Commentaire")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: `id=${commentId}`
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Erreur: ' + data.message);
+                    }
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    alert('Une erreur est survenue');
+                }
+            });
+        });
+
+        // Ajouter un fichier
+        fileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            const formData = new FormData();
+            formData.append('anomalieId', anomalieId);
+            formData.append('file', file);
+            formData.append('__RequestVerificationToken', token);
+
+            try {
+                const response = await fetch('@Url.Action("UploadFile", "PieceJointe")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    fileForm.reset();
+                    fileModal.hide();
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Une erreur est survenue lors du téléchargement');
+            }
+        });
+
+        // Supprimer un fichier
+        document.querySelectorAll('.btn-delete-file').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (!confirm('Êtes-vous sûr de vouloir supprimer ce fichier ?')) return;
+
+                const fileId = btn.dataset.fileId;
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                try {
+                    const response = await fetch('@Url.Action("DeleteFile", "PieceJointe")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: `id=${fileId}`
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Erreur: ' + data.message);
+                    }
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    alert('Une erreur est survenue');
+                }
+            });
+        });
+    </script>
+}
+
+@functions {
+    public string GetStatutBadgeClass(int statutId)
+    {
+        return statutId switch
+        {
+            1 => "secondary", // Nouvelle
+            2 => "primary",   // En cours
+            3 => "warning",   // En attente
+            4 => "success",   // Résolue
+            5 => "dark",      // Fermée
+            6 => "danger",    // Rejetée
+            _ => "secondary"
+        };
+    }
+
+    public string GetPrioriteBadgeClass(int prioriteId)
+    {
+        return prioriteId switch
+        {
+            1 => "success",   // Basse
+            2 => "info",      // Moyenne
+            3 => "warning",   // Haute
+            4 => "danger",    // Critique
+            _ => "secondary"
+        };
+    }
+}

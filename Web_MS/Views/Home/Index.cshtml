@@ -1,0 +1,437 @@
+@model Web_MS.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-container fade-in-up">
+    <!-- Header -->
+    <div class="dashboard-header mb-4">
+        <h1 class="page-title">Tableau de Bord</h1>
+        <p class="text-center text-muted">Vue d'ensemble de la gestion des anomalies</p>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="stats-label">Total Anomalies</div>
+                        <div class="stats-number">@Model.TotalAnomalies</div>
+                        <div class="text-success small">
+                            <i class="bi bi-graph-up"></i>
+                            <span>@(Model.TotalAnomalies > 0 ? "Toutes les anomalies" : "Aucune anomalie")</span>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <div class="icon-circle bg-primary bg-opacity-10">
+                            <i class="bi bi-exclamation-triangle-fill text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="stats-label">Nouvelles</div>
+                        <div class="stats-number text-primary">@Model.AnomaliesNouvelles</div>
+                        <div class="text-primary small">
+                            <i class="bi bi-plus-circle"></i>
+                            <span>@(Model.AnomaliesNouvelles > 0 ? "À traiter" : "À jour")</span>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <div class="icon-circle bg-primary bg-opacity-10">
+                            <i class="bi bi-plus-circle-fill text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="stats-label">En Cours</div>
+                        <div class="stats-number text-warning">@Model.AnomaliesEnCours</div>
+                        <div class="text-warning small">
+                            <i class="bi bi-clock"></i>
+                            <span>@(Model.AnomaliesEnCours > 0 ? "En traitement" : "Aucune en cours")</span>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <div class="icon-circle bg-warning bg-opacity-10">
+                            <i class="bi bi-clock-fill text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="stats-label">Résolues</div>
+                        <div class="stats-number text-success">@Model.AnomaliesResolues</div>
+                        <div class="text-success small">
+                            <i class="bi bi-check-circle"></i>
+                            <span>@(Model.AnomaliesResolues > 0 ? "Complétées" : "Aucune résolue")</span>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <div class="icon-circle bg-success bg-opacity-10">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Temps moyen de résolution -->
+    @if (Model.TempsMoyenResolution.HasValue)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-4">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-speedometer2 text-primary"></i>
+                            Temps Moyen de Résolution
+                        </h5>
+                        <h3 class="text-primary mb-0">
+                            @FormatTempsResolution(Model.TempsMoyenResolution.Value)
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Graphiques -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="m-0">
+                        <i class="bi bi-flag-fill me-2"></i>Anomalies par Priorité
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.AnomaliesParPriorite?.Any() == true)
+                    {
+                        <div class="chart-area" style="height: 300px;">
+                            <canvas id="prioriteChart"></canvas>
+                        </div>
+                        <div class="mt-3">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Priorité</th>
+                                        <th class="text-end">Nombre</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.AnomaliesParPriorite)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <i class="bi bi-flag-fill"></i>
+                                                @item.Label
+                                            </td>
+                                            <td class="text-end">
+                                                <span class="badge bg-secondary">@item.Count</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_EmptyState", new { Icon = "inbox", Message = "Aucune donnée de priorité disponible" })
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="m-0">
+                        <i class="bi bi-bar-chart-fill me-2"></i>Anomalies par Statut
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.AnomaliesParStatut?.Any() == true)
+                    {
+                        <div class="chart-area" style="height: 300px;">
+                            <canvas id="statutChart"></canvas>
+                        </div>
+                        <div class="mt-3">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Statut</th>
+                                        <th class="text-end">Nombre</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.AnomaliesParStatut)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <i class="bi bi-circle-fill"></i>
+                                                @item.Label
+                                            </td>
+                                            <td class="text-end">
+                                                <span class="badge bg-secondary">@item.Count</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_EmptyState", new { Icon = "inbox", Message = "Aucune donnée de statut disponible" })
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anomalies récentes et Mes anomalies -->
+    <div class="row g-4">
+        <div class="@(Model.MesAnomalies.Any() ? "col-xl-8" : "col-12")">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0">
+                        <i class="bi bi-clock-history me-2"></i>Anomalies Récentes
+                    </h6>
+                    <a asp-controller="Anomalie" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-list-ul me-1"></i>Voir tout
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (Model.AnomaliesRecentes?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Projet</th>
+                                        <th>Priorité</th>
+                                        <th>Statut</th>
+                                        <th>Créé par</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anomalie in Model.AnomaliesRecentes)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a asp-controller="Anomalie" asp-action="Details" asp-route-id="@anomalie.Id"
+                                                   class="text-decoration-none fw-medium">
+                                                    @anomalie.Titre
+                                                </a>
+                                            </td>
+                                            <td>@(anomalie.Projet?.Nom ?? "-")</td>
+                                            <td>
+                                                <span class="badge bg-@(ColorHelper.GetPrioriteBadgeClass(anomalie.PrioriteId))">
+                                                    @(anomalie.Priorite?.Libelle ?? "N/A")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-@(ColorHelper.GetStatutBadgeClass(anomalie.StatutId))">
+                                                    @(anomalie.Statut?.Libelle ?? "N/A")
+                                                </span>
+                                            </td>
+                                            <td>@(anomalie.UserCreateur?.Nom ?? "N/A")</td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    @anomalie.DateCreation.ToString("dd/MM/yyyy")
+                                                </small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_EmptyState", new { Icon = "inbox", Message = "Aucune anomalie récente" })
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.MesAnomalies?.Any() == true)
+        {
+            <div class="col-xl-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="m-0">
+                            <i class="bi bi-person-workspace me-2"></i>Mes Anomalies Assignées
+                        </h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            @foreach (var anomalie in Model.MesAnomalies)
+                            {
+                                <a asp-controller="Anomalie" asp-action="Details" asp-route-id="@anomalie.Id"
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-2">@anomalie.Titre</h6>
+                                            <div class="d-flex gap-2 flex-wrap">
+                                                <span class="badge bg-@(ColorHelper.GetPrioriteBadgeClass(anomalie.PrioriteId))">
+                                                    @(anomalie.Priorite?.Libelle ?? "N/A")
+                                                </span>
+                                                <span class="badge bg-@(ColorHelper.GetStatutBadgeClass(anomalie.StatutId))">
+                                                    @(anomalie.Statut?.Libelle ?? "N/A")
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted ms-2">
+                                            @anomalie.DateCreation.ToString("dd/MM")
+                                        </small>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    private string FormatTempsResolution(TimeSpan temps)
+    {
+        if (temps.Days > 0)
+            return $"{temps.Days}j {temps.Hours}h";
+        if (temps.Hours > 0)
+            return $"{temps.Hours}h {temps.Minutes}min";
+        return $"{temps.Minutes}min";
+    }
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configuration commune des graphiques
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: { size: 12 },
+                            padding: 15
+                        }
+                    }
+                }
+            };
+
+            // Données des graphiques
+            const prioriteData = @Html.Raw(Json.Serialize(Model.AnomaliesParPriorite ?? new List<AnomalieStatDto>()));
+            const statutData = @Html.Raw(Json.Serialize(Model.AnomaliesParStatut ?? new List<AnomalieStatDto>()));
+
+            // Mappage des couleurs (basé sur ColorHelper)
+            const prioriteColorMap = {
+                'Basse': '#6c757d',      // secondary
+                'Moyenne': '#ffc107',    // warning
+                'Haute': '#dc3545',      // danger
+                'Critique': '#212529'    // dark
+            };
+
+            const statutColorMap = {
+                'Nouvelle': '#0d6efd',    // primary
+                'En cours': '#ffc107',    // warning
+                'En attente': '#6c757d',  // secondary
+                'Résolue': '#198754',     // success
+                'Fermée': '#212529',      // dark
+                'Rejetée': '#dc3545'      // danger
+            };
+
+            // Graphique des priorités (Doughnut)
+            if (prioriteData && prioriteData.length > 0) {
+                const prioriteCtx = document.getElementById('prioriteChart').getContext('2d');
+                const prioriteColors = prioriteData.map(p => prioriteColorMap[p.label] || '#6c757d');
+                new Chart(prioriteCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: prioriteData.map(p => p.label || 'N/A'),
+                        datasets: [{
+                            data: prioriteData.map(p => p.count),
+                            backgroundColor: prioriteColors,
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        plugins: {
+                            ...commonOptions.plugins,
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+
+            // Graphique des statuts (Bar)
+            if (statutData && statutData.length > 0) {
+                const statutCtx = document.getElementById('statutChart').getContext('2d');
+                const statutColors = statutData.map(s => statutColorMap[s.label] || '#6c757d');
+                new Chart(statutCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: statutData.map(s => s.label || 'N/A'),
+                        datasets: [{
+                            label: 'Nombre d\'anomalies',
+                            data: statutData.map(s => s.count),
+                            backgroundColor: statutColors,
+                            borderWidth: 0,
+                            borderRadius: 8,
+                            barThickness: 40
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        plugins: {
+                            ...commonOptions.plugins,
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1,
+                                    precision: 0
+                                },
+                                grid: { display: true, drawBorder: false }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

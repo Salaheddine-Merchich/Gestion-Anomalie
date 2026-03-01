@@ -1,0 +1,73 @@
+@model Web_MS.Models.TypeAnomalie
+
+@{
+    ViewData["Title"] = "Supprimer un Type d'Anomalie";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Supprimer un Type d'Anomalie</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4 border-danger">
+            <div class="card-header py-3 bg-danger">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-exclamation-triangle"></i> Attention !
+                </h6>
+            </div>
+            <div class="card-body">
+                @if (ViewData["WarningMessage"] != null)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Suppression impossible</strong>
+                        <p class="mb-0">@ViewData["WarningMessage"]</p>
+                    </div>
+                    
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <p class="mb-2">
+                                <strong>Libellé :</strong> @Html.DisplayFor(model => model.Libelle)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <a asp-action="TypesAnomalies" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour à la liste
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <strong>Êtes-vous sûr de vouloir supprimer ce type d'anomalie ?</strong>
+                        <p>Cette action est irréversible.</p>
+                    </div>
+
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <p class="mb-0">
+                                <strong>Libellé :</strong> @Html.DisplayFor(model => model.Libelle)
+                            </p>
+                        </div>
+                    </div>
+
+                    <form method="post" asp-action="DeleteTypeAnomalie" class="mt-3">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Confirmer la suppression
+                            </button>
+                            <a asp-action="TypesAnomalies" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour à la liste
+                            </a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

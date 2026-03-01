@@ -1,0 +1,128 @@
+@model Web_MS.Models.User
+@{
+    ViewData["Title"] = "Supprimer Utilisateur";
+    bool canDelete = (bool?)ViewData["CanDelete"] ?? false;
+    string? deletionReason = (string?)ViewData["DeletionReason"];
+    int createdCount = (int?)ViewData["CreatedAnomaliesCount"] ?? 0;
+    int assignedCount = (int?)ViewData["AssignedAnomaliesCount"] ?? 0;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="m-0">
+                        <i class="fas fa-exclamation-triangle"></i> Supprimer l'utilisateur
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Attention!</strong> Cette action est <strong>irréversible</strong>.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Nom:</strong></label>
+                        <p class="form-control-plaintext">@Html.DisplayFor(model => model.Nom)</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Email:</strong></label>
+                        <p class="form-control-plaintext">@Html.DisplayFor(model => model.Email)</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Rôle:</strong></label>
+                        <p class="form-control-plaintext">
+                            <span class="badge bg-@GetRoleBadgeClass(Model.Role)">
+                                @GetRoleName(Model.Role)
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Date de création:</strong></label>
+                        <p class="form-control-plaintext">@Model.DateCreation.ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+
+                    <!-- Informations sur les anomalies -->
+                    <hr />
+                    <div class="mb-3">
+                        <label class="form-label"><strong>État des anomalies:</strong></label>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <i class="fas fa-file-alt"></i> Anomalies créées: 
+                                <span class="badge bg-info">@createdCount</span>
+                            </div>
+                            <div class="list-group-item">
+                                <i class="fas fa-user-check"></i> Anomalies assignées: 
+                                <span class="badge bg-info">@assignedCount</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message d'erreur si suppression impossible -->
+                    @if (!canDelete && !string.IsNullOrEmpty(deletionReason))
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Suppression impossible</strong><br />
+                            <i class="fas fa-ban"></i> @deletionReason
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Users" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour à la liste
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info" role="alert">
+                            <strong>Confirmez-vous la suppression?</strong> Cet utilisateur sera définitivement supprimé.
+                        </div>
+
+                        <form method="post" action="@Url.Action("DeleteUser", "Admin")">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            @Html.AntiForgeryToken()
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Users" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Annuler
+                                </a>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Supprimer définitivement
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public string GetRoleName(int role)
+    {
+        return role switch
+        {
+            1 => "Administrateur",
+            2 => "Responsable",
+            3 => "Technicien",
+            4 => "Utilisateur",
+            _ => "Inconnu"
+        };
+    }
+
+    public string GetRoleBadgeClass(int role)
+    {
+        return role switch
+        {
+            1 => "danger",    // Administrateur
+            2 => "warning",   // Responsable
+            3 => "info",      // Technicien
+            4 => "secondary", // Utilisateur
+            _ => "light"
+        };
+    }
+}

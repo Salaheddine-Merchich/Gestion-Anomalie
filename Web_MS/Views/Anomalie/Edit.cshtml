@@ -1,0 +1,157 @@
+@model Web_MS.Models.Anomalie
+@{
+    ViewData["Title"] = "Modifier l'Anomalie";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 fw-semibold">
+                    <i class="bi bi-pencil-square me-2"></i>Modifier l'Anomalie #@Model.Id
+                </h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Erreur de validation</strong>
+                        </div>
+                    }
+                    
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="DateCreation" />
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="Titre" class="form-label fw-semibold">Titre</label>
+                        <input asp-for="Titre" class="form-control" />
+                        <span asp-validation-for="Titre" class="text-danger small d-block mt-1"></span>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small d-block mt-1"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="ProjetId" class="form-label fw-semibold">Projet</label>
+                                <select asp-for="ProjetId" class="form-select" asp-items="ViewBag.ProjetId">
+                                    <option value="">-- Sélectionner un projet --</option>
+                                </select>
+                                <span asp-validation-for="ProjetId" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="PrioriteId" class="form-label fw-semibold">Priorité</label>
+                                <select asp-for="PrioriteId" class="form-select" asp-items="ViewBag.PrioriteId">
+                                    <option value="">-- Sélectionner une priorité --</option>
+                                </select>
+                                <span asp-validation-for="PrioriteId" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="TypeId" class="form-label fw-semibold">Type d'anomalie</label>
+                                <select asp-for="TypeId" class="form-select" asp-items="ViewBag.TypeId">
+                                    <option value="">-- Sélectionner un type --</option>
+                                </select>
+                                <span asp-validation-for="TypeId" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="StatutId" class="form-label fw-semibold">Statut</label>
+                                <select asp-for="StatutId" class="form-select" asp-items="ViewBag.StatutId" onchange="handleStatutChange(this.value)">
+                                    <option value="">-- Sélectionner un statut --</option>
+                                </select>
+                                <span asp-validation-for="StatutId" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="AssigneA" class="form-label fw-semibold">
+                                    <i class="bi bi-person-check me-1"></i>Assigner à
+                                </label>
+                                <select asp-for="AssigneA" class="form-select" asp-items="ViewBag.AssigneA">
+                                    <option value="">-- Non assigné --</option>
+                                </select>
+                                <small class="form-text text-muted d-block mt-1">
+                                    @if (string.IsNullOrEmpty(Model.AssigneA))
+                                    {
+                                        <span><i class="bi bi-dash-circle me-1"></i>Actuellement : Non assignée</span>
+                                    }
+                                    else
+                                    {
+                                        <span><i class="bi bi-check-circle me-1"></i>Actuellement assignée à @Model.UserAssigne?.Nom</span>
+                                    }
+                                </small>
+                                <span asp-validation-for="AssigneA" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="dateResolution" class="form-label fw-semibold">Date de résolution</label>
+                                <input type="datetime-local" id="dateResolution" name="DateResolution" 
+                                       class="form-control" value="@(Model.DateResolution?.ToString("yyyy-MM-ddTHH:mm") ?? "")" />
+                                <small class="text-muted">Remplie automatiquement si le statut est "Résolue"</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i> Enregistrer les modifications
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                            <i class="bi bi-eye me-2"></i> Voir les détails
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i> Retour à la liste
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function handleStatutChange(statutId) {
+            const dateResolutionField = document.getElementById('dateResolution');
+            if (statutId == '4') { // Résolue
+                const now = new Date();
+                const dateStr = now.toISOString().slice(0, 16);
+                dateResolutionField.value = dateStr;
+                dateResolutionField.disabled = true;
+            } else {
+                dateResolutionField.value = '';
+                dateResolutionField.disabled = false;
+            }
+        }
+        
+        // Initialiser au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const statutSelect = document.querySelector('select[name="StatutId"]');
+            if (statutSelect) {
+                handleStatutChange(statutSelect.value);
+            }
+        });
+    </script>
+}

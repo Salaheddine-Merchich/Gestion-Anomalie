@@ -1,0 +1,109 @@
+@model Web_MS.Controllers.RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Header -->
+        <div class="auth-header">
+            <i class="bi bi-person-plus-fill" style="font-size: 48px; display: block; margin-bottom: var(--spacing-md);"></i>
+            <h2>Créer un compte</h2>
+            <p>Rejoignez notre plateforme de gestion d'anomalies</p>
+        </div>
+
+        <!-- Form Container -->
+        <div style="padding: var(--spacing-xl);">
+            <p class="text-muted text-center mb-4">
+                Remplissez le formulaire ci-dessous pour créer votre compte
+            </p>
+
+            <form asp-action="Register" method="post" novalidate>
+                <!-- Messages d'erreur -->
+                @if (ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+                {
+                    <div class="auth-validation-summary" role="alert">
+                        <strong>Erreur d'inscription</strong>
+                        <ul class="mb-0">
+                            @foreach (var modelState in ViewData.ModelState.Values)
+                            {
+                                @foreach (var error in modelState.Errors)
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <!-- Nom -->
+                <div class="auth-form-group">
+                    <label asp-for="Nom">Nom complet</label>
+                    <input asp-for="Nom" 
+                           class="form-control auth-input" 
+                           type="text"
+                           placeholder="Jean Dupont"
+                           autocomplete="name"
+                           required />
+                    <span asp-validation-for="Nom" class="auth-error"></span>
+                </div>
+
+                <!-- Email -->
+                <div class="auth-form-group">
+                    <label asp-for="Email">Adresse email</label>
+                    <input asp-for="Email" 
+                           class="form-control auth-input" 
+                           type="email"
+                           placeholder="exemple@email.com"
+                           autocomplete="email"
+                           required />
+                    <span asp-validation-for="Email" class="auth-error"></span>
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="auth-form-group">
+                    <label asp-for="Password">Mot de passe</label>
+                    <input asp-for="Password" 
+                           type="password" 
+                           class="form-control auth-input" 
+                           placeholder="Minimum 6 caractères"
+                           autocomplete="new-password"
+                           required />
+                    <span asp-validation-for="Password" class="auth-error"></span>
+                    <small class="text-muted d-block mt-1">
+                        Minimum 6 caractères, avec majuscules et chiffres recommandés
+                    </small>
+                </div>
+
+                <!-- Confirmation mot de passe -->
+                <div class="auth-form-group">
+                    <label asp-for="ConfirmPassword">Confirmer le mot de passe</label>
+                    <input asp-for="ConfirmPassword" 
+                           type="password" 
+                           class="form-control auth-input" 
+                           placeholder="Confirmez votre mot de passe"
+                           autocomplete="new-password"
+                           required />
+                    <span asp-validation-for="ConfirmPassword" class="auth-error"></span>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="auth-button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i>S'inscrire
+                    </button>
+                </div>
+
+                <!-- Lien de connexion -->
+                <div class="auth-link">
+                    <p class="mb-0">Vous avez déjà un compte ?</p>
+                    <a asp-action="Login">Se connecter</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

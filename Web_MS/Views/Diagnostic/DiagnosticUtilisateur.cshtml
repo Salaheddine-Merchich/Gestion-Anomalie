@@ -1,0 +1,278 @@
+@using System.Linq
+@{
+    ViewData["Title"] = "Diagnostic Utilisateur Détaillé";
+}
+
+<div class="container mt-4">
+    @if (Model != null)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1>Diagnostic Utilisateur: <strong>@Model.Utilisateur.Nom</strong></h1>
+                <p class="text-muted">@Model.Utilisateur.Email</p>
+            </div>
+        </div>
+
+        <!-- STATISTIQUES PRINCIPALES -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h6>Anomalies Créées</h6>
+                        <h2>@Model.TotalCreees</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h6>Anomalies Assignées</h6>
+                        <h2>@Model.TotalAssignees</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6>Anomalies Résolues</h6>
+                        <h2>@Model.TotalResolues</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6>Taux de Résolution</h6>
+                        <h2>@Model.TauxResolution%</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BREAKDOWN PAR STATUT -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="m-0">?? Anomalies Assignées par Statut</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Statut</th>
+                                    <th>Nombre</th>
+                                    <th>Pourcentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in GetBreakdownSorted(Model.BreakdownParStatut))
+                                {
+                                    var percentage = Model.TotalAssignees > 0 
+                                        ? Math.Round((double)item.Count / Model.TotalAssignees * 100, 1)
+                                        : 0;
+                                    <tr>
+                                        <td>@item.StatutLibelle</td>
+                                        <td><span class="badge bg-secondary">@item.Count</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar" style="width: @(percentage)%">@percentage%</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANOMALIES CRÉÉES -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="m-0">?? Anomalies Créées par cet Utilisateur (@Model.TotalCreees)</h5>
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        @if (Model.AnomaliesCreees.Any())
+                        {
+                            <table class="table table-striped table-sm">
+                                <thead class="sticky-top bg-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Titre</th>
+                                        <th>Assignée à</th>
+                                        <th>Statut</th>
+                                        <th>Priorité</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anomalie in GetAnomaliesSorted(Model.AnomaliesCreees))
+                                    {
+                                        <tr>
+                                            <td><strong>#@anomalie.Id</strong></td>
+                                            <td>@anomalie.Titre</td>
+                                            <td>@(string.IsNullOrEmpty(anomalie.AssigneA) ? "-" : (anomalie.UserAssigne?.Nom ?? "INVALID"))</td>
+                                            <td><span class="badge bg-info">@anomalie.Statut.Libelle</span></td>
+                                            <td>@anomalie.Priorite.Libelle</td>
+                                            <td>@anomalie.DateCreation.ToString("dd/MM/yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Aucune anomalie créée par cet utilisateur</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANOMALIES ASSIGNÉES -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="m-0">?? Anomalies Assignées à cet Utilisateur (@Model.TotalAssignees)</h5>
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        @if (Model.AnomaliesAssignees.Any())
+                        {
+                            <table class="table table-striped table-sm">
+                                <thead class="sticky-top bg-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Titre</th>
+                                        <th>Créée par</th>
+                                        <th>Statut</th>
+                                        <th>Priorité</th>
+                                        <th>Résolvue?</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anomalie in GetAnomaliesSorted(Model.AnomaliesAssignees))
+                                    {
+                                        var isResolved = IsAnomalieResolved(anomalie, Model.AnomaliesResoluesAssignees);
+                                        <tr>
+                                            <td><strong>#@anomalie.Id</strong></td>
+                                            <td>@anomalie.Titre</td>
+                                            <td>@anomalie.UserCreateur.Nom</td>
+                                            <td><span class="badge bg-@GetBadgeClass(anomalie.Statut.Libelle)">@anomalie.Statut.Libelle</span></td>
+                                            <td>@anomalie.Priorite.Libelle</td>
+                                            <td>
+                                                @if (isResolved)
+                                                {
+                                                    <span class="badge bg-success">? OUI</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">? NON</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Aucune anomalie assignée à cet utilisateur</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANOMALIES RÉSOLUES -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="m-0">? Anomalies Résolues (@Model.TotalResolues)</h5>
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        @if (Model.AnomaliesResoluesAssignees.Any())
+                        {
+                            <table class="table table-striped table-sm">
+                                <thead class="sticky-top bg-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Titre</th>
+                                        <th>Créée par</th>
+                                        <th>Statut</th>
+                                        <th>Priorité</th>
+                                        <th>Date Résolution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anomalie in GetAnomaliesSortedByResolution(Model.AnomaliesResoluesAssignees))
+                                    {
+                                        <tr>
+                                            <td><strong>#@anomalie.Id</strong></td>
+                                            <td>@anomalie.Titre</td>
+                                            <td>@anomalie.UserCreateur.Nom</td>
+                                            <td><span class="badge bg-success">@anomalie.Statut.Libelle</span></td>
+                                            <td>@anomalie.Priorite.Libelle</td>
+                                            <td>@(anomalie.DateResolution?.ToString("dd/MM/yyyy") ?? "-")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Aucune anomalie résolue par cet utilisateur</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <a href="@Url.Action("FullDiagnostic")" class="btn btn-secondary">? Retour au Diagnostic Complet</a>
+            </div>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetBadgeClass(string statut)
+    {
+        return statut switch
+        {
+            "Nouvelle" => "secondary",
+            "En cours" => "info",
+            "En attente" => "warning",
+            "Résolue" => "success",
+            "Fermée" => "dark",
+            "Rejetée" => "danger",
+            _ => "light"
+        };
+    }
+
+    List<Web_MS.Models.Anomalie> GetAnomaliesSorted(List<Web_MS.Models.Anomalie> anomalies)
+    {
+        return anomalies.OrderByDescending(a => a.DateCreation).ToList();
+    }
+
+    List<Web_MS.Models.Anomalie> GetAnomaliesSortedByResolution(List<Web_MS.Models.Anomalie> anomalies)
+    {
+        return anomalies.OrderByDescending(a => a.DateResolution).ToList();
+    }
+
+    List<Web_MS.Controllers.BreakdownStatutDTO> GetBreakdownSorted(List<Web_MS.Controllers.BreakdownStatutDTO> breakdown)
+    {
+        return breakdown.OrderByDescending(b => b.Count).ToList();
+    }
+
+    bool IsAnomalieResolved(Web_MS.Models.Anomalie anomalie, List<Web_MS.Models.Anomalie> resolvedList)
+    {
+        return resolvedList.Any(a => a.Id == anomalie.Id);
+    }
+}

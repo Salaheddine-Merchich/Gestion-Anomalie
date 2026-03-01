@@ -1,0 +1,196 @@
+@{
+    ViewData["Title"] = "Vérification d'Intégrité de la Base de Données";
+}
+
+<div class="container mt-4">
+    @if (Model != null)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1>?? Vérification d'Intégrité de la Base de Données</h1>
+            </div>
+        </div>
+
+        <!-- STATUT GÉNÉRAL -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card @(Model.IsHealthy ? "border-success" : "border-danger")">
+                    <div class="card-header @(Model.IsHealthy ? "bg-success text-white" : "bg-danger text-white")">
+                        <h5 class="m-0">
+                            @if (Model.IsHealthy)
+                            {
+                                <i class="fas fa-check-circle"></i> <strong>Base de Données Saine ?</strong>
+                            }
+                            else
+                            {
+                                <i class="fas fa-exclamation-triangle"></i> <strong>Problèmes d'Intégrité Détectés ??</strong>
+                            }
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">
+                            @if (Model.IsHealthy)
+                            {
+                                <span class="text-success"><strong>? Toutes les relations sont correctes</strong></span>
+                            }
+                            else
+                            {
+                                <span class="text-danger"><strong>?? Certaines anomalies dans les relations détectées</strong></span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATISTIQUES GLOBALES -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="m-0">?? Statistiques Globales</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <h6>Total Anomalies</h6>
+                                <h3 class="text-primary">@Model.TotalAnomalies</h3>
+                            </div>
+                            <div class="col-6">
+                                <h6>Anomalies Résolues</h6>
+                                <h3 class="text-success">@Model.AnomaliesResolues</h3>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <h6>Utilisateurs</h6>
+                                <h3 class="text-info">@Model.TotalUtilisateurs</h3>
+                            </div>
+                            <div class="col-6">
+                                <h6>Taux de Résolution</h6>
+                                <h3 class="text-warning">
+                                    @if (Model.TotalAnomalies > 0)
+                                    {
+                                        @($"{Math.Round((double)Model.AnomaliesResolues / Model.TotalAnomalies * 100, 1)}%")
+                                    }
+                                    else
+                                    {
+                                        <span>N/A</span>
+                                    }
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="m-0">?? Statuts des Anomalies</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            @foreach (var statut in Model.Statuts)
+                            {
+                                <li class="mb-2">
+                                    <strong>@statut</strong>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VÉRIFICATIONS D'INTÉGRITÉ -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="m-0">?? Résultats des Vérifications</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Vérification</th>
+                                    <th>Problèmes Trouvés</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Anomalies sans créateur (CreePar)</td>
+                                    <td><span class="badge bg-@(Model.AnomaliesSansCreateur == 0 ? "success" : "danger")">@Model.AnomaliesSansCreateur</span></td>
+                                    <td>@(Model.AnomaliesSansCreateur == 0 ? "? OK" : "?? ALERTE")</td>
+                                </tr>
+                                <tr>
+                                    <td>Anomalies sans statut</td>
+                                    <td><span class="badge bg-@(Model.AnomaliesSansStatut == 0 ? "success" : "danger")">@Model.AnomaliesSansStatut</span></td>
+                                    <td>@(Model.AnomaliesSansStatut == 0 ? "? OK" : "?? ALERTE")</td>
+                                </tr>
+                                <tr>
+                                    <td>Anomalies sans priorité</td>
+                                    <td><span class="badge bg-@(Model.AnomaliesSansPriorite == 0 ? "success" : "danger")">@Model.AnomaliesSansPriorite</span></td>
+                                    <td>@(Model.AnomaliesSansPriorite == 0 ? "? OK" : "?? ALERTE")</td>
+                                </tr>
+                                <tr>
+                                    <td>Anomalies sans type</td>
+                                    <td><span class="badge bg-@(Model.AnomaliesSansType == 0 ? "success" : "danger")">@Model.AnomaliesSansType</span></td>
+                                    <td>@(Model.AnomaliesSansType == 0 ? "? OK" : "?? ALERTE")</td>
+                                </tr>
+                                <tr>
+                                    <td>Anomalies assignées avec utilisateur invalide</td>
+                                    <td><span class="badge bg-@(Model.AnomaliesAssigneesSansUtilisateur == 0 ? "success" : "danger")">@Model.AnomaliesAssigneesSansUtilisateur</span></td>
+                                    <td>@(Model.AnomaliesAssigneesSansUtilisateur == 0 ? "? OK" : "?? ALERTE")</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECOMMANDATIONS -->
+        @if (!Model.IsHealthy)
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-warning" role="alert">
+                        <h4 class="alert-heading">?? Action Recommandée</h4>
+                        <p>Certains problèmes d'intégrité ont été détectés. Veuillez:</p>
+                        <ul>
+                            @if (Model.AnomaliesSansCreateur > 0)
+                            {
+                                <li>Vérifier les anomalies orphelines (sans créateur)</li>
+                            }
+                            @if (Model.AnomaliesSansStatut > 0)
+                            {
+                                <li>Affecter un statut par défaut aux anomalies non statués</li>
+                            }
+                            @if (Model.AnomaliesSansPriorite > 0)
+                            {
+                                <li>Définir une priorité par défaut aux anomalies</li>
+                            }
+                            @if (Model.AnomaliesSansType > 0)
+                            {
+                                <li>Spécifier un type pour toutes les anomalies</li>
+                            }
+                            @if (Model.AnomaliesAssigneesSansUtilisateur > 0)
+                            {
+                                <li>Résoudre les assignations vers des utilisateurs inexistants</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <a href="@Url.Action("FullDiagnostic")" class="btn btn-secondary">? Retour au Diagnostic Complet</a>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,45 @@
+@model Web_MS.Models.Priorite
+
+@{
+    ViewData["Title"] = "Supprimer une Priorité";
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">Supprimer une Priorité</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger bg-opacity-10">
+                <h6 class="m-0 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmation de suppression
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning mb-4">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    Êtes-vous sûr de vouloir supprimer cette priorité?
+                </div>
+
+                <div class="bg-light p-3 rounded mb-4">
+                    <p class="mb-2">
+                        <strong>Libellé:</strong> <span class="badge badge-primary">@Model.Libelle</span>
+                    </p>
+                </div>
+
+                <form asp-action="DeletePriorite" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>Supprimer
+                        </button>
+                        <a asp-action="Priorites" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-2"></i>Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

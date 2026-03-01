@@ -1,0 +1,45 @@
+@using Web_MS.Helpers;
+
+@{
+    /// <summary>
+    /// Helper Razor pour les couleurs - À utiliser dans les vues Razor
+    /// Centralise tous les appels aux fonctions de couleur
+    /// </summary>
+}
+
+@functions {
+    /// <summary>
+    /// Obtient la classe de badge pour un statut
+    /// </summary>
+    public string GetStatutBadgeClass(int statutId) => ColorHelper.GetStatutBadgeClass(statutId);
+
+    /// <summary>
+    /// Obtient la classe de couleur de texte pour un statut
+    /// </summary>
+    public string GetStatutTextColorClass(int statutId) => ColorHelper.GetStatutTextColorClass(statutId);
+
+    /// <summary>
+    /// Obtient la classe de badge pour une priorité
+    /// </summary>
+    public string GetPrioriteBadgeClass(int prioriteId) => ColorHelper.GetPrioriteBadgeClass(prioriteId);
+
+    /// <summary>
+    /// Obtient la classe de couleur de texte pour une priorité
+    /// </summary>
+    public string GetPrioriteTextColorClass(int prioriteId) => ColorHelper.GetPrioriteTextColorClass(prioriteId);
+
+    /// <summary>
+    /// Obtient la classe de couleur pour l'indicateur visuel d'une priorité
+    /// </summary>
+    public string GetPrioriteColorClass(int prioriteId) => ColorHelper.GetPrioriteColorClass(prioriteId);
+
+    /// <summary>
+    /// Obtient la classe de badge pour un rôle utilisateur
+    /// </summary>
+    public string GetRoleBadgeClass(int role) => ColorHelper.GetRoleBadgeClass(role);
+
+    /// <summary>
+    /// Obtient la classe de couleur de texte pour une icône de statut
+    /// </summary>
+    public string GetStatutIconColor(int statutId) => ColorHelper.GetStatutIconColor(statutId);
+}

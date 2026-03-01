@@ -1,0 +1,45 @@
+@model Web_MS.Models.TypeAnomalie
+
+@{
+    ViewData["Title"] = "Créer un Type d'Anomalie";
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">Créer un Type d'Anomalie</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0">
+                    <i class="bi bi-tags-fill me-2"></i>Nouveau Type
+                </h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="CreateTypeAnomalie">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Libelle" class="form-label"></label>
+                        <input asp-for="Libelle" class="form-control" placeholder="Ex: Bug, Amélioration, Évolution, Documentation, Performance" />
+                        <span asp-validation-for="Libelle" class="invalid-feedback"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Créer
+                        </button>
+                        <a asp-action="TypesAnomalies" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-2"></i>Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

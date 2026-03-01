@@ -1,0 +1,80 @@
+@model IEnumerable<Web_MS.Models.User>
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Gestion des Utilisateurs</h1>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Liste des Utilisateurs</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Date de création</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.Nom)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                            <td>
+                                <span class="badge bg-@(GetRoleBadgeClass(item.Role))">
+                                    @GetRoleName(item.Role)
+                                </span>
+                            </td>
+                            <td>@item.DateCreation.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="EditUser" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="Modifier cet utilisateur">
+                                        <i class="bi bi-pencil"></i> <span class="d-none d-lg-inline">Modifier</span>
+                                    </a>
+                                    <a asp-action="DeleteUser" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="Supprimer cet utilisateur">
+                                        <i class="bi bi-trash"></i> <span class="d-none d-lg-inline">Supprimer</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public string GetRoleName(int role)
+    {
+        return role switch
+        {
+            1 => "Administrateur",
+            2 => "Responsable",
+            3 => "Technicien",
+            4 => "Utilisateur",
+            _ => "Inconnu"
+        };
+    }
+
+    public string GetRoleBadgeClass(int role)
+    {
+        return role switch
+        {
+            1 => "danger",    // Administrateur
+            2 => "warning",   // Responsable
+            3 => "info",      // Technicien
+            4 => "secondary",  // Utilisateur
+            _ => "light"
+        };
+    }
+}

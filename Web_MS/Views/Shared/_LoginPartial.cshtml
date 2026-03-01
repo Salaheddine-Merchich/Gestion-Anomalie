@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Identity
+@using Web_MS.Models
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Account" asp-action="Profile" title="Profil">
+            <i class="bi bi-person-circle me-2"></i>Bonjour @User.Identity?.Name!
+        </a>
+    </li>
+    <li class="nav-item">
+        <form class="form-inline d-inline" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="nav-link btn btn-link text-dark">
+                <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+            </button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus me-2"></i>Inscription
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Connexion
+        </a>
+    </li>
+}
+</ul>

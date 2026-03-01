@@ -1,0 +1,71 @@
+@model Web_MS.Models.Anomalie
+@{
+    ViewData["Title"] = "Supprimer l'Anomalie";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3 bg-danger text-white">
+                <h6 class="m-0 font-weight-bold">Confirmation de Suppression</h6>
+            </div>
+            <div class="card-body">
+                <h3 class="text-danger mb-4">Êtes-vous sûr de vouloir supprimer cette anomalie ?</h3>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Attention:</strong> Cette action est irréversible. Toutes les données associées (commentaires, pièces jointes) seront également supprimées.
+                </div>
+                
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">@Model.Titre</h5>
+                        <p class="card-text">@Model.Description</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Projet:</strong> @Model.Projet.Nom<br />
+                                <strong>Priorité:</strong> @Model.Priorite.Libelle<br />
+                                <strong>Type:</strong> @Model.Type.Libelle
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Statut:</strong> @Model.Statut.Libelle<br />
+                                <strong>Créée par:</strong> @Model.UserCreateur.Nom<br />
+                                <strong>Date:</strong> @Model.DateCreation.ToString("dd/MM/yyyy")
+                            </div>
+                        </div>
+                        
+                        @if (Model.Commentaires.Any())
+                        {
+                            <div class="mt-3">
+                                <strong>Commentaires:</strong> @Model.Commentaires.Count()
+                            </div>
+                        }
+                        
+                        @if (Model.PiecesJointes.Any())
+                        {
+                            <div>
+                                <strong>Pièces jointes:</strong> @Model.PiecesJointes.Count()
+                            </div>
+                        }
+                    </div>
+                </div>
+                
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Supprimer définitivement
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                            <i class="fas fa-eye"></i> Voir les détails
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

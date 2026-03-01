@@ -1,0 +1,341 @@
+@model IEnumerable<Web_MS.Models.Anomalie>
+@{
+    ViewData["Title"] = "Liste des Anomalies";
+    var totalResults = (int)ViewData["TotalResults"]!;
+    var searchTerm = ViewData["CurrentSearch"]?.ToString();
+    var statusFilter = (int)ViewData["CurrentStatus"]!;
+    var currentPage = (int)ViewData["CurrentPage"]!;
+    var totalPages = (int)ViewData["TotalPages"]!;
+    var currentSearch = ViewData["CurrentSearch"]?.ToString() ?? "";
+    var currentStatus = ViewData["CurrentStatus"]?.ToString() ?? "0";
+}
+
+<div class="anomalies-container">
+    <!-- Header avec titre et bouton créer -->
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title mb-0">Anomalies</h1>
+            <p class="text-muted mb-0">Gestion et suivi des anomalies</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Nouvelle Anomalie
+        </a>
+    </div>
+
+    <!-- Carte principale -->
+    <div class="card">
+        <!-- En-tête avec recherche et filtrage -->
+        <div class="card-header">
+            <form method="get" asp-action="Index" class="search-header">
+                <!-- Barre de recherche -->
+                <div class="search-container">
+                    <div class="search-wrapper">
+                        <i class="bi bi-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            name="search" 
+                            class="search-input" 
+                            placeholder="Rechercher une anomalie..."
+                            value="@ViewData["CurrentSearch"]"
+                            aria-label="Rechercher une anomalie"
+                            autocomplete="off" />
+                        <button 
+                            type="button" 
+                            class="search-clear" 
+                            id="clearSearch"
+                            aria-label="Effacer la recherche"
+                            title="Effacer">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Boutons de filtrage par statut -->
+                <div class="btn-group" role="group" aria-label="Filtrer par statut">
+                    <button 
+                        type="submit" 
+                        name="status" 
+                        value="0" 
+                        class="btn @(currentStatus == "0" ? "active" : "")">
+                        <i class="bi bi-list-ul"></i> Tous
+                    </button>
+                    <button 
+                        type="submit" 
+                        name="status" 
+                        value="1" 
+                        class="btn @(currentStatus == "1" ? "active" : "")">
+                        <i class="bi bi-plus-circle"></i> Nouvelles
+                    </button>
+                    <button 
+                        type="submit" 
+                        name="status" 
+                        value="2" 
+                        class="btn @(currentStatus == "2" ? "active" : "")">
+                        <i class="bi bi-clock"></i> En cours
+                    </button>
+                    <button 
+                        type="submit" 
+                        name="status" 
+                        value="4" 
+                        class="btn @(currentStatus == "4" ? "active" : "")">
+                        <i class="bi bi-check-circle"></i> Résolues
+                    </button>
+                </div>
+
+                <!-- Bouton Réinitialiser -->
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                </a>
+            </form>
+        </div>
+
+        <!-- Corps du tableau -->
+        <div class="card-body p-0">
+            <!-- Compteur de résultats -->
+            @if (!string.IsNullOrEmpty(searchTerm) || statusFilter > 0)
+            {
+                <div class="alert alert-info m-3 mb-0" role="alert">
+                    <i class="bi bi-info-circle"></i>
+                    <div>
+                        <strong>@totalResults résultat(s)</strong> trouvé(s)
+                        
+                        @if (!string.IsNullOrEmpty(searchTerm))
+                        {
+                            <text>pour <strong>"@searchTerm"</strong></text>
+                        }
+                        
+                        @if (statusFilter > 0)
+                        {
+                            var statusText = statusFilter switch
+                            {
+                                1 => "Nouvelles",
+                                2 => "En cours",
+                                3 => "En attente",
+                                4 => "Résolues",
+                                5 => "Fermées",
+                                6 => "Rejetées",
+                                _ => "Filtre statut"
+                            };
+                            <text>avec le statut <strong>"@statusText"</strong></text>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">
+                                    <i class="bi bi-type"></i>Titre
+                                </th>
+                                <th style="width: 10%;">
+                                    <i class="bi bi-folder"></i>Projet
+                                </th>
+                                <th style="width: 10%;">
+                                    <i class="bi bi-info-circle"></i>Statut
+                                </th>
+                                <th style="width: 10%;">
+                                    <i class="bi bi-flag"></i>Priorité
+                                </th>
+                                <th style="width: 10%;">
+                                    <i class="bi bi-tags"></i>Type
+                                </th>
+                                <th style="width: 12%;">
+                                    <i class="bi bi-person-check"></i>Assigné à
+                                </th>
+                                <th style="width: 8%;">
+                                    <i class="bi bi-calendar"></i>Date
+                                </th>
+                                <th style="width: 15%;" class="text-center">
+                                    <i class="bi bi-gear"></i>Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="anomalie-row">
+                                    <td>
+                                        <div class="d-flex align-items-start">
+                                            <div class="me-3">
+                                                <div class="priority-indicator bg-@(ColorHelper.GetPrioriteColorClass(item.PrioriteId))"></div>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-truncate" style="max-width: 200px;" title="@item.Titre">
+                                                    @item.Titre
+                                                </div>
+                                                <small class="text-muted">
+                                                    Créée par @item.UserCreateur?.Nom
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            <i class="bi bi-folder me-1"></i>@item.Projet?.Nom
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(ColorHelper.GetStatutBadgeClass(item.StatutId)) bg-opacity-10 text-@(ColorHelper.GetStatutTextColorClass(item.StatutId))">
+                                            <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i>
+                                            @item.Statut?.Libelle
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@(ColorHelper.GetPrioriteBadgeClass(item.PrioriteId)) bg-opacity-10 text-@(ColorHelper.GetPrioriteTextColorClass(item.PrioriteId))">
+                                            <i class="bi bi-flag-fill" style="font-size: 0.75rem;"></i>
+                                            @item.Priorite?.Libelle
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">
+                                            @item.Type?.Libelle
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.UserAssigne != null)
+                                        {
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs bg-primary bg-opacity-10 rounded" title="@item.UserAssigne.Nom">
+                                                    <i class="bi bi-person-fill text-primary"></i>
+                                                </div>
+                                                <span class="small ms-2">@item.UserAssigne.Nom</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                <i class="bi bi-dash-circle me-1"></i>Non assigné
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <div>@item.DateCreation.ToString("dd/MM/yyyy")</div>
+                                            <div class="text-muted">@item.DateCreation.ToString("HH:mm")</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a asp-action="Details" asp-route-id="@item.Id" 
+                                               class="btn btn-sm btn-primary" title="Voir les détails">
+                                                <i class="bi bi-eye"></i> <span class="d-none d-lg-inline">Voir</span>
+                                            </a>
+                                            @if (User.IsInRole("Administrateur"))
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@item.Id" 
+                                                   class="btn btn-sm btn-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i> <span class="d-none d-lg-inline">Éditer</span>
+                                                </a>
+                                                <a asp-action="Delete" asp-route-id="@item.Id" 
+                                                   class="btn btn-sm btn-danger" title="Supprimer"
+                                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette anomalie ?');">
+                                                    <i class="bi bi-trash"></i> <span class="d-none d-lg-inline">Supprimer</span>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                @if (totalPages > 1)
+                {
+                    <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                        <div class="small">
+                            Affichage de la page <strong>@currentPage</strong> sur <strong>@totalPages</strong>
+                        </div>
+                        <nav>
+                            <ul class="pagination m-0">
+                                @if (currentPage > 1)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" asp-action="Index" asp-route-search="@currentSearch" asp-route-status="@currentStatus" asp-route-page="@(currentPage - 1)">
+                                            <i class="bi bi-chevron-left"></i> <span class="d-none d-sm-inline">Précédent</span>
+                                        </a>
+                                    </li>
+                                }
+
+                                @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+                                {
+                                    <li class="page-item @(i == currentPage ? "active" : "")">
+                                        <a class="page-link" asp-action="Index" asp-route-search="@currentSearch" asp-route-status="@currentStatus" asp-route-page="@i">
+                                            @i
+                                        </a>
+                                    </li>
+                                }
+
+                                @if (currentPage < totalPages)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" asp-action="Index" asp-route-search="@currentSearch" asp-route-status="@currentStatus" asp-route-page="@(currentPage + 1)">
+                                            <span class="d-none d-sm-inline">Suivant</span> <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mt-4">Aucune anomalie trouvée</h4>
+                    <p class="text-muted mb-4">
+                        @if (!string.IsNullOrEmpty(searchTerm) || statusFilter > 0)
+                        {
+                            <text>Aucun résultat pour votre recherche. <a asp-action="Index" class="text-primary fw-semibold">Réinitialiser les filtres</a></text>
+                        }
+                        else
+                        {
+                            <text>Commencez par créer une nouvelle anomalie</text>
+                        }
+                    </p>
+                    @if (string.IsNullOrEmpty(searchTerm) && statusFilter == 0)
+                    {
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-2"></i>Créer une anomalie
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Bouton Effacer la recherche
+        document.getElementById('clearSearch')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            const searchInput = document.querySelector('[name="search"]');
+            searchInput.value = '';
+            searchInput.focus();
+        });
+
+        // Permettre Escape pour effacer
+        document.querySelector('[name="search"]')?.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                this.value = '';
+                this.focus();
+            }
+        });
+
+        // Auto-submit sur changement de filtre (optionnel)
+        document.querySelectorAll('.btn-group .btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (this.closest('form')) {
+                    // Le formulaire se soumet naturellement avec type="submit"
+                }
+            });
+        });
+    </script>
+}
